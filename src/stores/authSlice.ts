@@ -1,5 +1,11 @@
-import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
-import type { User } from '../types';
+import {
+  createSlice,
+  createAsyncThunk,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import type { User } from "../types";
+import ApiClient from "@/lib/api-client";
+import type { LoginResponse, RegisterResponse } from "@/types/api";
 
 interface AuthState {
   user: User | null;
@@ -11,67 +17,55 @@ interface AuthState {
 
 const initialState: AuthState = {
   user: null,
-  token: localStorage.getItem('token'),
+  token: localStorage.getItem("token"),
   isLoading: false,
   error: null,
-  isAuthenticated: !!localStorage.getItem('token'),
+  isAuthenticated: !!localStorage.getItem("token"),
 };
 
 // Async thunks for API calls
 export const loginUser = createAsyncThunk(
-  'auth/login',
+  "auth/login",
   async ({ email, password }: { email: string; password: string }) => {
     // Mock API call - replace with actual API
-    const response = await new Promise<{ user: User; token: string }>((resolve) => {
-      setTimeout(() => {
-        resolve({
-          user: {
-            id: '1',
-            email,
-            name: 'John Doe',
-            role: 'seller',
-            avatar: 'https://github.com/shadcn.png',
-          },
-          token: 'mock-jwt-token-' + Date.now(),
-        });
-      }, 1000);
+    const response = await ApiClient.post<LoginResponse>("/auth/login", {
+      email,
+      password,
     });
-    
-    localStorage.setItem('token', response.token);
+
+    sessionStorage.setItem("token", response.data.token);
     return response;
   }
 );
 
 export const registerUser = createAsyncThunk(
-  'auth/register',
-  async ({ email, password, name }: { email: string; password: string; name: string }) => {
-    // Mock API call - replace with actual API
-    const response = await new Promise<{ user: User; token: string }>((resolve) => {
-      setTimeout(() => {
-        resolve({
-          user: {
-            id: '1',
-            email,
-            name,
-            role: 'seller',
-          },
-          token: 'mock-jwt-token-' + Date.now(),
-        });
-      }, 1000);
+  "auth/register",
+  async ({
+    email,
+    password,
+    name,
+  }: {
+    email: string;
+    password: string;
+    name: string;
+  }) => {
+    const response = await ApiClient.post<RegisterResponse>("/auth/register", {
+      email,
+      password,
+      name,
     });
-    
-    localStorage.setItem('token', response.token);
-    return response;
+    sessionStorage.setItem("token", response.data.token);
+    return response.data;
   }
 );
 
-export const logoutUser = createAsyncThunk('auth/logout', async () => {
-  localStorage.removeItem('token');
+export const logoutUser = createAsyncThunk("auth/logout", async () => {
+  localStorage.removeItem("token");
   return null;
 });
 
 const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     clearError: (state) => {
@@ -91,14 +85,14 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
+        state.user = action.payload.data.user;
+        state.token = action.payload.data.token;
         state.isAuthenticated = true;
         state.error = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.error.message || 'Login failed';
+        state.error = action.error.message || "Login failed";
         state.isAuthenticated = false;
       })
       // Register
@@ -115,7 +109,7 @@ const authSlice = createSlice({
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.error.message || 'Registration failed';
+        state.error = action.error.message || "Registration failed";
         state.isAuthenticated = false;
       })
       // Logout

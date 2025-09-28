@@ -1,17 +1,23 @@
-import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { loginUser } from '@/stores/authSlice';
-import type { RootState, AppDispatch } from '@/stores';
-import { Loader2, Bot, Zap } from 'lucide-react';
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { loginUser } from "@/stores/authSlice";
+import type { RootState, AppDispatch } from "@/stores";
+import { Loader2, Bot, Zap } from "lucide-react";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
@@ -19,8 +25,8 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const result = await dispatch(loginUser({ email, password }));
-    if (result.type === 'auth/login/fulfilled') {
-      navigate('/dashboard');
+    if (result.type === "auth/login/fulfilled") {
+      navigate("/dashboard");
     }
   };
 
@@ -45,7 +51,9 @@ export default function LoginPage() {
         {/* Login Card */}
         <Card className="border-0 shadow-xl">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-semibold text-center">Welcome back</CardTitle>
+            <CardTitle className="text-2xl font-semibold text-center">
+              Welcome back
+            </CardTitle>
             <CardDescription className="text-center">
               Sign in to your account to continue
             </CardDescription>
@@ -76,15 +84,14 @@ export default function LoginPage() {
                   className="h-11"
                 />
               </div>
-              
               {error && (
                 <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
                   {error}
                 </div>
               )}
 
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="w-full h-11 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
                 disabled={isLoading}
               >
@@ -104,8 +111,8 @@ export default function LoginPage() {
 
             <div className="mt-6 text-center text-sm">
               <span className="text-gray-600">Don't have an account? </span>
-              <Link 
-                to="/register" 
+              <Link
+                to="/register"
                 className="font-medium text-blue-600 hover:text-blue-500"
               >
                 Sign up
